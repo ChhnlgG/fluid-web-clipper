@@ -65,8 +65,11 @@ test.describe('popup', () => {
     await context.route(targetUrl, (route) =>
       route.fulfill({
         contentType: 'text/html',
-        body: '<html><head><title>Scraped Title</title><meta property="og:description" content="Scraped description"></head><body>hi</body></html>',
+        body: '<html><head><title>Scraped Title</title><meta property="og:description" content="Scraped description"><meta property="og:image" content="/images/cover.png"></head><body>hi</body></html>',
       })
+    );
+    await context.route('http://clip-target.test/images/cover.png', (route) =>
+      route.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lFEAAAAASUVORK5CYII=', 'base64') })
     );
     await context.route(`${API_ENDPOINT_URL}/api/category*`, (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
@@ -77,5 +80,6 @@ test.describe('popup', () => {
     await expect(popup.getByPlaceholder('Title')).toHaveValue('Scraped Title');
     await expect(popup.getByPlaceholder('URL')).toHaveValue(targetUrl);
     await expect(popup.getByPlaceholder('Description')).toHaveValue('Scraped description');
+    await expect(popup.locator('img.img-thumbnail')).toHaveAttribute('src', 'http://clip-target.test/images/cover.png');
   });
 });
