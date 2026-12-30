@@ -35,8 +35,19 @@ export function getTitle(): PageInfo {
     meta.find((m) => m.getAttribute('property') === 'og:description')?.getAttribute('content') ||
     meta.find((m) => m.getAttribute('name') === 'description')?.getAttribute('content') ||
     '';
-  const image =
-    meta.find((m) => m.getAttribute('property') === 'og:image')?.getAttribute('content') || meta.find((m) => m.getAttribute('name') === 'image')?.getAttribute('content') || '';
+  const rawImage =
+    meta.find((m) => m.getAttribute('property') === 'og:image')?.getAttribute('content') ||
+    meta.find((m) => m.getAttribute('name') === 'image')?.getAttribute('content') ||
+    '';
+  let image = '';
+  if (rawImage.trim()) {
+    try {
+      // Resolve while executing on the active page, before handing the URL to the extension popup.
+      image = new URL(rawImage, document.baseURI).href;
+    } catch {
+      // Invalid metadata should not populate the image preview.
+    }
+  }
   const tag =
     meta.find((m) => m.getAttribute('property') === 'og:keywords')?.getAttribute('content') ||
     meta.find((m) => m.getAttribute('name') === 'keywords')?.getAttribute('content') ||
